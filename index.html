@@ -1,0 +1,2405 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindX — Đố Vui Công Nghệ & STEM Giáng Sinh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --red-dark: #711213;
+        --red-main: #8f0600;
+        --red-bright: #c81d18;
+        --green-dark: #063822;
+        --green-main: #0a5133;
+        --green-bright: #198754;
+        --cream: #fffbe4;
+        --gold: #cc9933;
+        --gold-light: #fdecc4;
+        --brown: #562401;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body,
+      button,
+      input,
+      select,
+      textarea {
+        font-family:
+          "Be Vietnam Pro",
+          "Segoe UI",
+          Roboto,
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+
+      body {
+        background: repeating-linear-gradient(
+          90deg,
+          var(--red-main) 0px,
+          var(--red-main) 58px,
+          var(--red-dark) 58px,
+          var(--red-dark) 116px
+        );
+        color: var(--cream);
+        min-height: 100vh;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        user-select: none;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 86px;
+        background-color: var(--green-main);
+        background-image:
+          linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.08) 25%,
+            transparent 25%
+          ),
+          linear-gradient(
+            225deg,
+            rgba(255, 255, 255, 0.08) 25%,
+            transparent 25%
+          ),
+          linear-gradient(
+            45deg,
+            rgba(255, 255, 255, 0.08) 25%,
+            transparent 25%
+          ),
+          linear-gradient(
+            315deg,
+            rgba(255, 255, 255, 0.08) 25%,
+            var(--green-main) 25%
+          );
+        background-position:
+          28px 0,
+          28px 0,
+          0 0,
+          0 0;
+        background-size: 56px 56px;
+        border-top: 5px solid var(--gold);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      #snow-canvas,
+      #confetti-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #snow-canvas {
+        z-index: 2;
+      }
+      #confetti-canvas {
+        z-index: 60;
+      }
+
+      /* Twinkling Christmas lights */
+      .lights-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 44px;
+        display: flex;
+        justify-content: space-around;
+        align-items: flex-start;
+        z-index: 20;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .lights-wire {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 16px;
+        border-bottom: 3px solid #2b1808;
+        border-radius: 50%;
+      }
+      .bulb {
+        width: 16px;
+        height: 24px;
+        border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+        margin-top: 10px;
+        position: relative;
+        animation: twinkle 1.8s infinite alternate ease-in-out;
+      }
+      .bulb::before {
+        content: "";
+        position: absolute;
+        top: -5px;
+        left: 4px;
+        width: 8px;
+        height: 6px;
+        background: #2c2c2c;
+        border-radius: 2px;
+      }
+      .bulb.gold {
+        background: #ffd84d;
+        box-shadow: 0 0 14px #ffd84d;
+        animation-delay: 0s;
+      }
+      .bulb.red {
+        background: #ff4d4d;
+        box-shadow: 0 0 14px #ff4d4d;
+        animation-delay: 0.45s;
+      }
+      .bulb.green {
+        background: #38e57d;
+        box-shadow: 0 0 14px #38e57d;
+        animation-delay: 0.9s;
+      }
+      .bulb.blue {
+        background: #5ce1ff;
+        box-shadow: 0 0 14px #5ce1ff;
+        animation-delay: 1.35s;
+      }
+
+      @keyframes twinkle {
+        0% {
+          opacity: 0.45;
+          transform: scale(0.92);
+          filter: brightness(0.8);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1.1);
+          filter: brightness(1.3);
+        }
+      }
+
+      /* Top HUD */
+      .top-hud {
+        position: relative;
+        z-index: 15;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 36px 26px 8px;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .hud-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .brand-lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(10, 81, 51, 0.94);
+        border: 2px solid var(--gold);
+        padding: 5px 14px 5px 6px;
+        border-radius: 999px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      }
+      .brand-logo-sm {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--gold-light);
+        background: #e31e24;
+      }
+      .brand-name {
+        font-weight: 900;
+        font-size: 0.95rem;
+        color: var(--cream);
+        letter-spacing: 0.3px;
+      }
+
+      .pill {
+        background: rgba(10, 81, 51, 0.92);
+        border: 2px solid var(--gold);
+        color: var(--cream);
+        padding: 8px 15px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 0.92rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      }
+
+      .hud-btn {
+        background: var(--cream);
+        color: var(--brown);
+        border: 2px solid var(--gold);
+        padding: 8px 13px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-weight: 800;
+        font-size: 0.86rem;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          background 0.15s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+      }
+      .hud-btn:hover {
+        transform: translateY(-2px);
+        background: #fff6c2;
+      }
+      .hud-btn:active {
+        transform: translateY(0);
+      }
+      .hud-btn.music-on {
+        background: #d8f8e5;
+        color: var(--green-dark);
+        border-color: #25b864;
+      }
+
+      /* Main stage */
+      .stage {
+        position: relative;
+        z-index: 10;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 24px 104px;
+      }
+
+      /* Animated decorative trees */
+      .decor-tree {
+        position: fixed;
+        bottom: 58px;
+        width: 170px;
+        z-index: 5;
+        pointer-events: none;
+        animation: sway 3.4s ease-in-out infinite alternate;
+        filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
+      }
+      .decor-tree.left {
+        left: -12px;
+        transform-origin: bottom center;
+      }
+      .decor-tree.right {
+        right: -12px;
+        transform-origin: bottom center;
+        animation-delay: 1.2s;
+      }
+
+      @keyframes sway {
+        0% {
+          transform: rotate(-2.5deg) scale(1);
+        }
+        100% {
+          transform: rotate(2.5deg) scale(1.03);
+        }
+      }
+
+      @media (max-width: 1120px) {
+        .decor-tree {
+          width: 110px;
+          opacity: 0.7;
+        }
+      }
+      @media (max-width: 780px) {
+        .decor-tree {
+          display: none;
+        }
+      }
+
+      .screen {
+        width: 100%;
+        max-width: 1080px;
+        animation: slidePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      @keyframes slidePop {
+        0% {
+          opacity: 0;
+          transform: translateY(24px) scale(0.96);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      /* Cover Screen */
+      .cover-card {
+        background: var(--cream);
+        color: var(--brown);
+        border-radius: 36px;
+        border: 6px solid var(--gold);
+        box-shadow:
+          0 20px 50px rgba(0, 0, 0, 0.45),
+          inset 0 0 0 8px var(--cream),
+          inset 0 0 0 11px rgba(204, 153, 51, 0.55);
+        padding: 56px 48px 60px;
+        max-width: 820px;
+        margin: 0 auto;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .cover-logo-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .cover-logo {
+        width: 108px;
+        height: 108px;
+        border-radius: 24px;
+        object-fit: cover;
+        border: 4px solid var(--gold);
+        box-shadow: 0 10px 24px rgba(143, 6, 0, 0.25);
+      }
+      .cover-brand-sub {
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        color: var(--green-main);
+      }
+
+      .cover-title {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(2.4rem, 5.4vw, 4.1rem);
+        font-weight: 900;
+        color: var(--red-main);
+        line-height: 1.15;
+        margin-bottom: 36px;
+        text-shadow: 0 2px 0 rgba(204, 153, 51, 0.3);
+      }
+
+      .cover-subtitle {
+        font-size: clamp(1rem, 1.9vw, 1.24rem);
+        color: var(--brown);
+        max-width: 620px;
+        margin: 0 auto 28px;
+        line-height: 1.5;
+        font-weight: 600;
+      }
+
+      .primary-btn {
+        background: linear-gradient(
+          135deg,
+          var(--green-bright),
+          var(--green-main)
+        );
+        color: #fff;
+        border: 3px solid var(--gold);
+        padding: 17px 52px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 1.25rem;
+        font-weight: 900;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(10, 81, 51, 0.45);
+        transition:
+          transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.2s;
+      }
+      .primary-btn:hover {
+        transform: translateY(-4px) scale(1.04);
+        box-shadow: 0 14px 30px rgba(10, 81, 51, 0.55);
+      }
+      .primary-btn:active {
+        transform: scale(0.98);
+      }
+
+      /* Quiz Header */
+      .quiz-top {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .q-badge-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+
+      .q-number {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.45rem;
+        font-weight: 900;
+        color: var(--gold-light);
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+
+      .timer-pill {
+        background: rgba(0, 0, 0, 0.32);
+        border: 2px solid var(--gold);
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 1rem;
+        color: #ffe680;
+      }
+      .timer-pill.urgent {
+        background: #ff2e2e;
+        color: #fff;
+        border-color: #fff;
+        animation: pulseUrgent 0.5s infinite alternate;
+      }
+      @keyframes pulseUrgent {
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(1.1);
+        }
+      }
+
+      .question-box {
+        background: rgba(70, 5, 3, 0.54);
+        backdrop-filter: blur(4px);
+        border: 2px solid rgba(253, 236, 196, 0.35);
+        border-radius: 22px;
+        padding: 20px 28px;
+        font-size: clamp(1.15rem, 2.2vw, 1.58rem);
+        font-weight: 800;
+        line-height: 1.42;
+        color: #ffffff;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      }
+
+      /* 2x2 Options Grid */
+      .options-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+      @media (max-width: 700px) {
+        .options-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+      }
+
+      .option-card {
+        font-family: "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif;
+        background: var(--cream);
+        color: var(--brown);
+        border: 4px solid var(--cream);
+        border-radius: 26px;
+        padding: 20px 22px;
+        position: relative;
+        cursor: pointer;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 144px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+        transition:
+          transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.22s,
+          background 0.25s,
+          border-color 0.25s;
+      }
+      .option-card::before {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        border: 3px dashed var(--gold);
+        border-radius: 20px;
+        pointer-events: none;
+      }
+      .option-card:hover:not(.locked) {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.42);
+        background: #fff7cf;
+      }
+
+      .opt-letter {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 2.5rem;
+        font-weight: 900;
+        line-height: 1;
+        margin-bottom: 8px;
+      }
+      .option-card[data-idx="0"] .opt-letter,
+      .option-card[data-idx="3"] .opt-letter {
+        color: var(--red-main);
+      }
+      .option-card[data-idx="1"] .opt-letter,
+      .option-card[data-idx="2"] .opt-letter {
+        color: var(--green-main);
+      }
+
+      .opt-text {
+        font-family: "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif;
+        font-size: clamp(1.05rem, 1.75vw, 1.32rem);
+        font-weight: 700;
+        line-height: 1.4;
+        padding: 0 8px;
+      }
+
+      .option-card.locked {
+        cursor: default;
+      }
+      .option-card.dimmed {
+        opacity: 0.5;
+        transform: scale(0.97);
+      }
+      .option-card.correct {
+        background: #d8f8e5;
+        border-color: #25b864;
+        transform: scale(1.04);
+        box-shadow:
+          0 0 0 5px rgba(37, 184, 100, 0.45),
+          0 16px 34px rgba(0, 0, 0, 0.4);
+        animation: bounceWin 0.5s ease;
+      }
+      .option-card.correct::before {
+        border-color: #198754;
+      }
+      .option-card.correct .opt-letter {
+        color: #0a6e37 !important;
+      }
+
+      .option-card.wrong {
+        background: #ffe0e0;
+        border-color: #e03131;
+        animation: shakeWrong 0.42s ease;
+      }
+      .option-card.wrong::before {
+        border-color: #e03131;
+      }
+
+      @keyframes bounceWin {
+        0% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.08);
+        }
+        70% {
+          transform: scale(1.01);
+        }
+        100% {
+          transform: scale(1.04);
+        }
+      }
+      @keyframes shakeWrong {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-10px);
+        }
+        40% {
+          transform: translateX(10px);
+        }
+        60% {
+          transform: translateX(-7px);
+        }
+        80% {
+          transform: translateX(7px);
+        }
+      }
+
+      /* Explanation Banner */
+      .feedback-panel {
+        background: var(--cream);
+        color: var(--brown);
+        border-radius: 22px;
+        border: 4px solid var(--gold);
+        padding: 16px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+        animation: slidePop 0.35s ease;
+      }
+      .feedback-content {
+        flex: 1;
+        min-width: 240px;
+      }
+      .feedback-status {
+        font-size: 1.18rem;
+        font-weight: 900;
+        margin-bottom: 4px;
+      }
+      .feedback-status.ok {
+        color: var(--green-main);
+      }
+      .feedback-status.no {
+        color: var(--red-bright);
+      }
+      .feedback-explain {
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--brown);
+      }
+
+      /* Nav Bar */
+      .nav-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+      }
+      .nav-btn {
+        background: rgba(255, 251, 228, 0.94);
+        color: var(--brown);
+        border: 2px solid var(--gold);
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-weight: 800;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition:
+          transform 0.15s,
+          background 0.15s;
+      }
+      .nav-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        background: #fff3bd;
+      }
+      .nav-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .nav-btn.accent {
+        background: linear-gradient(135deg, #22a055, var(--green-main));
+        color: #fff;
+      }
+
+      /* Progress Bar */
+      .progress-bar {
+        position: fixed;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 25;
+        display: flex;
+        gap: 7px;
+        background: rgba(6, 56, 34, 0.92);
+        border: 2px solid var(--gold);
+        padding: 8px 14px;
+        border-radius: 999px;
+        max-width: 95vw;
+        overflow-x: auto;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      }
+      .dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 251, 228, 0.55);
+        background: rgba(255, 255, 255, 0.12);
+        color: var(--cream);
+        font-size: 0.72rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition:
+          transform 0.15s,
+          background 0.2s;
+      }
+      .dot:hover {
+        transform: scale(1.18);
+      }
+      .dot.active {
+        background: #ffd84d;
+        color: var(--brown);
+        border-color: #fff;
+        transform: scale(1.2);
+      }
+      .dot.done-ok {
+        background: #27c268;
+        color: #fff;
+        border-color: #d8f8e5;
+      }
+      .dot.done-no {
+        background: #e03131;
+        color: #fff;
+        border-color: #ffd0d0;
+      }
+
+      /* Result Screen */
+      .result-score {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(3rem, 7.5vw, 5.2rem);
+        font-weight: 900;
+        color: var(--green-main);
+        margin: 8px 0;
+      }
+      .stars-row {
+        font-size: 2.6rem;
+        letter-spacing: 8px;
+        margin-bottom: 12px;
+        animation: bounceWin 0.8s ease;
+      }
+
+      /* ============================================================
+       ANIMATED SANTA GIFT-GIVING CELEBRATION OVERLAY
+       ============================================================ */
+      .santa-stage {
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        pointer-events: none;
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: 0 28px 66px 28px;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+      }
+      .santa-stage.show {
+        opacity: 1;
+      }
+
+      .santa-actor {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        transform: translateY(180px) scale(0.75);
+        transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .santa-stage.show .santa-actor {
+        transform: translateY(0) scale(1);
+      }
+
+      .santa-bubble {
+        background: var(--cream);
+        color: var(--red-main);
+        border: 4px solid var(--gold);
+        border-radius: 26px;
+        padding: 16px 22px;
+        max-width: 310px;
+        margin-bottom: 145px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+        position: relative;
+        animation: bubbleFloat 0.6s ease-in-out infinite alternate;
+      }
+      .santa-bubble::after {
+        content: "";
+        position: absolute;
+        right: -18px;
+        bottom: 24px;
+        border-width: 10px 0 10px 18px;
+        border-style: solid;
+        border-color: transparent transparent transparent var(--gold);
+      }
+      .santa-hoho {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.55rem;
+        font-weight: 900;
+        color: var(--red-main);
+        line-height: 1.1;
+        margin-bottom: 4px;
+      }
+      .santa-msg {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--green-main);
+        line-height: 1.35;
+      }
+
+      @keyframes bubbleFloat {
+        from {
+          transform: translateY(0) rotate(-1deg);
+        }
+        to {
+          transform: translateY(-7px) rotate(1deg);
+        }
+      }
+
+      .santa-svg {
+        width: 245px;
+        height: 260px;
+        filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.48));
+        animation: santaBellyLaugh 0.34s ease-in-out infinite alternate;
+        transform-origin: bottom center;
+      }
+      @keyframes santaBellyLaugh {
+        0% {
+          transform: translateY(0) scaleY(1) rotate(-1.5deg);
+        }
+        100% {
+          transform: translateY(-8px) scaleY(1.04) rotate(2deg);
+        }
+      }
+      .santa-toss-arm {
+        transform-origin: 96px 156px;
+        animation: armToss 0.42s ease-in-out infinite alternate;
+      }
+      @keyframes armToss {
+        0% {
+          transform: rotate(12deg);
+        }
+        100% {
+          transform: rotate(-28deg);
+        }
+      }
+      .santa-mouth {
+        transform-origin: 122px 104px;
+        animation: mouthLaugh 0.24s ease-in-out infinite alternate;
+      }
+      @keyframes mouthLaugh {
+        0% {
+          transform: scaleY(0.55);
+        }
+        100% {
+          transform: scaleY(1.25);
+        }
+      }
+
+      /* Flying Gift Boxes tossed by Santa */
+      .flying-gift {
+        position: fixed;
+        font-size: 2.8rem;
+        z-index: 58;
+        pointer-events: none;
+        filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
+        animation: giftArc var(--dur, 1.45s) cubic-bezier(0.2, 0.85, 0.35, 1)
+          forwards;
+      }
+      @keyframes giftArc {
+        0% {
+          transform: translate(0, 0) scale(0.35) rotate(0deg);
+          opacity: 0;
+        }
+        15% {
+          opacity: 1;
+        }
+        55% {
+          transform: translate(var(--mx, -240px), var(--my, -260px)) scale(1.25)
+            rotate(var(--rot1, -220deg));
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--ex, -480px), var(--ey, -70px)) scale(0.95)
+            rotate(var(--rot2, -420deg));
+          opacity: 0;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .santa-stage {
+          padding: 0 12px 74px;
+        }
+        .santa-svg {
+          width: 165px;
+          height: 175px;
+        }
+        .santa-bubble {
+          max-width: 210px;
+          margin-bottom: 95px;
+          padding: 12px 14px;
+        }
+        .santa-hoho {
+          font-size: 1.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="snow-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Twinkling Christmas Lights -->
+    <div class="lights-bar" id="lights-bar">
+      <div class="lights-wire"></div>
+    </div>
+
+    <!-- Left Animated Christmas Tree SVG -->
+    <svg
+      class="decor-tree left"
+      viewBox="0 0 200 260"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <rect x="82" y="210" width="36" height="40" rx="6" fill="#9c5a2b" />
+      <path
+        d="M100 32 L152 108 L130 108 L168 164 L142 164 L182 216 L18 216 L58 164 L32 164 L70 108 L48 108 Z"
+        fill="#17723e"
+        stroke="#0c4d28"
+        stroke-width="4"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="100,8 107,26 126,26 111,37 116,55 100,44 84,55 89,37 74,26 93,26"
+        fill="#ffd83b"
+      />
+      <circle cx="80" cy="96" r="8" fill="#ffd83b" />
+      <circle cx="122" cy="118" r="9" fill="#e63946" />
+      <circle cx="72" cy="148" r="9" fill="#e63946" />
+      <circle cx="128" cy="166" r="8" fill="#ffd83b" />
+      <circle cx="58" cy="196" r="10" fill="#ffd83b" />
+      <circle cx="104" cy="194" r="9" fill="#ff6b6b" />
+      <circle cx="144" cy="198" r="10" fill="#ffd83b" />
+      <circle cx="96" cy="130" r="4" fill="#fff" />
+      <circle cx="110" cy="145" r="4" fill="#fff" />
+      <circle cx="86" cy="172" r="4" fill="#fff" />
+    </svg>
+
+    <!-- Right Animated Christmas Tree SVG -->
+    <svg
+      class="decor-tree right"
+      viewBox="0 0 200 260"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <rect x="82" y="210" width="36" height="40" rx="6" fill="#9c5a2b" />
+      <path
+        d="M100 32 L152 108 L130 108 L168 164 L142 164 L182 216 L18 216 L58 164 L32 164 L70 108 L48 108 Z"
+        fill="#17723e"
+        stroke="#0c4d28"
+        stroke-width="4"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="100,8 107,26 126,26 111,37 116,55 100,44 84,55 89,37 74,26 93,26"
+        fill="#ffd83b"
+      />
+      <circle cx="120" cy="96" r="8" fill="#ffd83b" />
+      <circle cx="78" cy="118" r="9" fill="#e63946" />
+      <circle cx="128" cy="148" r="9" fill="#e63946" />
+      <circle cx="72" cy="166" r="8" fill="#ffd83b" />
+      <circle cx="142" cy="196" r="10" fill="#ffd83b" />
+      <circle cx="96" cy="194" r="9" fill="#ff6b6b" />
+      <circle cx="56" cy="198" r="10" fill="#ffd83b" />
+      <circle cx="104" cy="130" r="4" fill="#fff" />
+      <circle cx="90" cy="145" r="4" fill="#fff" />
+      <circle cx="114" cy="172" r="4" fill="#fff" />
+    </svg>
+
+    <!-- Animated Santa Gift-Giving Celebration Overlay -->
+    <div class="santa-stage" id="santa-stage">
+      <div class="santa-actor">
+        <div class="santa-bubble">
+          <div class="santa-hoho">Ho! Ho! Ho! 🎅</div>
+          <div class="santa-msg" id="santa-msg">
+            Quà Giáng sinh cho em nè! Giỏi quá! 🎁
+          </div>
+        </div>
+        <svg
+          class="santa-svg"
+          viewBox="0 0 240 250"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <!-- Gift Sack behind Santa -->
+          <ellipse
+            cx="185"
+            cy="182"
+            rx="46"
+            ry="52"
+            fill="#8b4513"
+            stroke="#5c2c0c"
+            stroke-width="4"
+          />
+          <path
+            d="M168 134 Q185 118 202 134"
+            fill="#a0522d"
+            stroke="#5c2c0c"
+            stroke-width="4"
+          />
+          <rect x="166" y="132" width="38" height="9" rx="4" fill="#ffd83b" />
+          <!-- Mini gifts peeking out of sack -->
+          <rect
+            x="172"
+            y="106"
+            width="22"
+            height="22"
+            rx="3"
+            fill="#27c268"
+            stroke="#0a5133"
+            stroke-width="2"
+            transform="rotate(-12 183 117)"
+          />
+          <rect
+            x="190"
+            y="112"
+            width="20"
+            height="20"
+            rx="3"
+            fill="#ffd83b"
+            stroke="#cc9933"
+            stroke-width="2"
+            transform="rotate(14 200 122)"
+          />
+
+          <!-- Santa Boots -->
+          <ellipse cx="92" cy="236" rx="22" ry="11" fill="#2b1808" />
+          <ellipse cx="148" cy="236" rx="22" ry="11" fill="#2b1808" />
+
+          <!-- Santa Coat / Belly -->
+          <ellipse
+            cx="120"
+            cy="180"
+            rx="58"
+            ry="54"
+            fill="#d91e18"
+            stroke="#8f0600"
+            stroke-width="4"
+          />
+          <!-- White fur trim down center & bottom -->
+          <rect x="110" y="132" width="20" height="94" rx="8" fill="#ffffff" />
+          <ellipse cx="120" cy="224" rx="56" ry="12" fill="#ffffff" />
+          <!-- Belt & Gold Buckle -->
+          <rect x="64" y="176" width="112" height="16" rx="6" fill="#2b1808" />
+          <rect
+            x="104"
+            y="172"
+            width="32"
+            height="24"
+            rx="5"
+            fill="#ffd83b"
+            stroke="#9e6d08"
+            stroke-width="3"
+          />
+          <rect x="112" y="178" width="16" height="12" rx="2" fill="#2b1808" />
+
+          <!-- Right arm holding sack -->
+          <path
+            d="M162 154 Q186 164 176 184"
+            stroke="#d91e18"
+            stroke-width="22"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <circle cx="176" cy="184" r="11" fill="#ffd4b8" />
+
+          <!-- Left Animated Arm tossing a Gift Box -->
+          <g class="santa-toss-arm">
+            <path
+              d="M84 156 Q46 138 38 106"
+              stroke="#d91e18"
+              stroke-width="22"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <circle cx="42" cy="112" r="11" fill="#ffffff" />
+            <circle cx="36" cy="100" r="11" fill="#ffd4b8" />
+            <!-- Wrapped Gift in Santa's Hand -->
+            <g transform="translate(8, 56) rotate(-15)">
+              <rect
+                x="0"
+                y="10"
+                width="38"
+                height="34"
+                rx="6"
+                fill="#198754"
+                stroke="#0a5133"
+                stroke-width="2.5"
+              />
+              <rect x="15" y="10" width="8" height="34" fill="#ffd83b" />
+              <rect x="0" y="23" width="38" height="8" fill="#ffd83b" />
+              <circle cx="15" cy="8" r="6" fill="#ff4d4d" />
+              <circle cx="23" cy="8" r="6" fill="#ff4d4d" />
+            </g>
+          </g>
+
+          <!-- Santa Head -->
+          <circle
+            cx="120"
+            cy="88"
+            r="38"
+            fill="#ffd4b8"
+            stroke="#e5ae8b"
+            stroke-width="2"
+          />
+          <!-- Rosy Cheeks -->
+          <circle cx="96" cy="96" r="8" fill="#ff8fa3" opacity="0.72" />
+          <circle cx="144" cy="96" r="8" fill="#ff8fa3" opacity="0.72" />
+          <!-- Happy Crinkled Laughing Eyes -->
+          <path
+            d="M100 82 Q107 74 114 82"
+            stroke="#3b1d08"
+            stroke-width="4"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path
+            d="M126 82 Q133 74 140 82"
+            stroke="#3b1d08"
+            stroke-width="4"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <!-- Fluffy Beard -->
+          <path
+            d="M78 92 C72 138, 94 158, 120 158 C146 158, 168 138, 162 92 C152 104, 138 106, 120 106 C102 106, 88 104, 78 92 Z"
+            fill="#ffffff"
+            stroke="#e9e4d4"
+            stroke-width="2"
+          />
+          <!-- Nose -->
+          <ellipse cx="120" cy="93" rx="8" ry="6" fill="#ff6b81" />
+          <!-- Mustache -->
+          <path
+            d="M120 99 Q104 95 96 106 Q110 112 120 104 Q130 112 144 106 Q136 95 120 99 Z"
+            fill="#ffffff"
+            stroke="#e0dac8"
+            stroke-width="1.5"
+          />
+          <!-- Laughing Open Mouth -->
+          <ellipse
+            class="santa-mouth"
+            cx="120"
+            cy="112"
+            rx="11"
+            ry="8"
+            fill="#8f0600"
+          />
+
+          <!-- Santa Hat -->
+          <path
+            d="M78 68 C82 28, 130 18, 164 42 C176 50, 182 62, 178 72 L158 64 C146 50, 102 52, 82 70 Z"
+            fill="#d91e18"
+            stroke="#8f0600"
+            stroke-width="3"
+          />
+          <rect
+            x="74"
+            y="60"
+            width="92"
+            height="18"
+            rx="9"
+            fill="#ffffff"
+            stroke="#e9e4d4"
+            stroke-width="2"
+          />
+          <circle
+            cx="178"
+            cy="70"
+            r="12"
+            fill="#ffffff"
+            stroke="#e9e4d4"
+            stroke-width="2"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Top Controls -->
+    <header class="top-hud">
+      <div class="hud-group">
+        <div class="brand-lockup">
+          <img
+            src="mindx-logo.png"
+            alt="MindX Tech & AI School"
+            class="brand-logo-sm"
+          />
+          <span class="brand-name">MindX • Đố Vui Giáng Sinh</span>
+        </div>
+        <div class="pill" id="score-pill">⭐ Điểm: 0 / 20</div>
+      </div>
+      <div class="hud-group">
+        <button
+          class="hud-btn music-on"
+          id="toggle-music-btn"
+          title="Bật/tắt nhạc nền Giáng sinh"
+        >
+          🎵 Nhạc Noel: TẮT
+        </button>
+        <button
+          class="hud-btn"
+          id="toggle-timer-btn"
+          title="Bật/tắt đồng hồ đếm ngược"
+        >
+          ⏱️ Đếm giờ: BẬT
+        </button>
+        <button
+          class="hud-btn"
+          id="toggle-sound-btn"
+          title="Bật/tắt hiệu ứng âm thanh"
+        >
+          🔊 Hiệu ứng: BẬT
+        </button>
+        <button
+          class="hud-btn"
+          id="fullscreen-btn"
+          title="Toàn màn hình (Phím F)"
+        >
+          ⛶ Toàn màn hình
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage">
+      <!-- Cover Screen -->
+      <section class="screen" id="cover-screen">
+        <div class="cover-card">
+          <div class="cover-logo-wrap">
+            <img
+              src="mindx-logo.png"
+              alt="MindX Tech & AI School"
+              class="cover-logo"
+            />
+            <div class="cover-brand-sub">MindX Tech &amp; AI School</div>
+          </div>
+          <h1 class="cover-title">
+            ĐỐ VUI CÔNG NGHỆ<br />GIÁNG SINH
+          </h1>
+          <button class="primary-btn" id="start-btn">BẮT ĐẦU CHƠI</button>
+        </div>
+      </section>
+
+      <!-- Quiz Screen -->
+      <section class="screen hidden" id="quiz-screen">
+        <div class="quiz-top">
+          <div class="q-badge-row">
+            <div class="q-number" id="q-number">CÂU HỎI 1 / 20</div>
+            <div class="timer-pill" id="timer-pill">⏳ 20s</div>
+          </div>
+          <div class="question-box" id="question-text"></div>
+        </div>
+
+        <div class="options-grid" id="options-grid"></div>
+
+        <div class="feedback-panel hidden" id="feedback-panel">
+          <div class="feedback-content">
+            <div class="feedback-status" id="feedback-status"></div>
+            <div class="feedback-explain" id="feedback-explain"></div>
+          </div>
+          <button
+            class="primary-btn"
+            id="next-btn"
+            style="padding: 12px 28px; font-size: 1.05rem"
+          >
+            Câu tiếp theo ➜
+          </button>
+        </div>
+
+        <div class="nav-bar">
+          <button class="nav-btn" id="prev-btn">⬅ Câu trước</button>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <button class="nav-btn" id="reveal-btn">💡 Xem đáp án</button>
+            <button class="nav-btn accent" id="skip-next-btn">
+              Câu tiếp theo ➜
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Result Screen -->
+      <section class="screen hidden" id="result-screen">
+        <div class="cover-card">
+          <div class="cover-logo-wrap">
+            <img
+              src="mindx-logo.png"
+              alt="MindX Tech & AI School"
+              class="cover-logo"
+            />
+            <div class="cover-brand-sub">MindX Tech &amp; AI School</div>
+          </div>
+          <h1 class="cover-title" style="margin-bottom: 12px">
+            CHÚC MỪNG GIÁNG SINH!
+          </h1>
+          <div class="stars-row" id="result-stars">⭐⭐⭐⭐⭐</div>
+          <div class="result-score" id="result-score">20 / 20</div>
+          <p class="cover-subtitle" id="result-message"></p>
+          <div
+            style="
+              display: flex;
+              gap: 14px;
+              justify-content: center;
+              flex-wrap: wrap;
+            "
+          >
+            <button class="primary-btn" id="replay-btn">Chơi lại</button>
+            <button
+              class="hud-btn"
+              id="review-btn"
+              style="padding: 14px 26px; font-size: 1.05rem"
+            >
+              Xem lại câu hỏi
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Progress Ornament Bar -->
+    <nav class="progress-bar hidden" id="progress-bar"></nav>
+
+    <script>
+      const QUESTIONS = [
+        {
+          q: "Đố vui công nghệ: Con vật nào không biết ăn thóc, không sợ mèo, mà lại nằm ngoan trên bàn giúp em nhấp chọn mọi thứ trên màn hình máy tính?",
+          options: [
+            "Con mèo máy",
+            "Con chuột máy tính",
+            "Con bọ rùa",
+            "Con rùa biển",
+          ],
+          correct: 1,
+          explain:
+            "Chuột máy tính nằm gọn trên bàn, giúp em điều khiển con trỏ và nhấp chọn mọi thứ trên màn hình!",
+        },
+        {
+          q: "Trên bàn phím máy tính, phím nào có kích thước dài nhất, dùng để tạo khoảng trống giữa các từ khi gõ?",
+          options: ["Phím Enter", "Phím Shift", "Phím Space", "Phím Esc"],
+          correct: 2,
+          explain:
+            "Phím Space (phím cách) là phím dài nhất ở hàng dưới cùng, dùng để tạo khoảng trống giữa các từ khi gõ!",
+        },
+        {
+          q: "Khi em dùng điện thoại chụp ảnh và chọn hiệu ứng gắn thêm đôi tai thỏ tự động di chuyển theo đầu mình, công nghệ nào đã giúp nhận diện khuôn mặt em?",
+          options: [
+            "Trí tuệ nhân tạo (AI)",
+            "Bluetooth",
+            "Sạc không dây",
+            "Đèn pin",
+          ],
+          correct: 0,
+          explain:
+            "AI nhận diện khuôn mặt theo thời gian thực để đôi tai thỏ luôn bám sát và chuyển động theo đầu em!",
+        },
+        {
+          q: 'Trong lập trình, để ra lệnh cho nhân vật nhảy lên 10 lần liên tiếp mà không phải viết đi viết lại câu lệnh "Nhảy lên" tới 10 lần, em nên dùng khối lệnh nào?',
+          options: [
+            "Khối âm thanh",
+            "Khối vòng lặp",
+            "Khối đổi phông nền",
+            "Khối tạm dừng",
+          ],
+          correct: 1,
+          explain:
+            "Khối vòng lặp (Repeat) giúp lặp lại câu lệnh nhiều lần thật gọn gàng mà không cần viết đi viết lại!",
+        },
+        {
+          q: "Em vô tình làm rơi một chiếc ghim kẹp giấy bằng sắt vào chậu cát. Dụng cụ nào dưới đây giúp em tìm và nhặt chiếc ghim đó lên nhanh nhất mà không cần bới cát?",
+          options: [
+            "Thước kẻ nhựa",
+            "Kính lúp",
+            "Thanh nam châm",
+            "Chiếc thìa gỗ",
+          ],
+          correct: 2,
+          explain:
+            "Nam châm có lực từ hút mạnh các vật làm bằng sắt, giúp em tìm ghim kẹp giấy trong cát siêu nhanh!",
+        },
+        {
+          q: "Ở điều kiện bình thường, nước bắt đầu đông đặc biến thành nước đá khi nhiệt độ hạ xuống mức nào?",
+          options: ["0°C", "10°C", "50°C", "100°C"],
+          correct: 0,
+          explain:
+            "Ở điều kiện áp suất bình thường, 0°C là điểm đóng băng giúp nước lỏng đông đặc thành nước đá!",
+        },
+        {
+          q: "Trong phần mềm lập trình kéo thả Scratch, khu vực màn hình nơi các nhân vật di chuyển, biểu diễn và nói chuyện được gọi là gì?",
+          options: ["Phòng học", "Nhà kho", "Sân khấu", "Thư viện"],
+          correct: 2,
+          explain:
+            "Trong Scratch, Sân khấu (Stage) là nơi các nhân vật di chuyển, nói chuyện và trình diễn theo chương trình em tạo!",
+        },
+        {
+          q: 'Em có thể nói "Hôm nay trời có mưa không?" hoặc "Mở nhạc thiếu nhi" để điện thoại hay loa thông minh trả lời ngay lập tức. Nhân vật thông minh đó được gọi là gì?',
+          options: [
+            "Trình duyệt web",
+            "Trợ lý ảo",
+            "Bộ sạc nhanh",
+            "Tường lửa",
+          ],
+          correct: 1,
+          explain:
+            "Trợ lý ảo như Google Assistant hay Siri có thể nghe giọng nói, trả lời câu hỏi và mở nhạc giúp em ngay lập tức!",
+        },
+        {
+          q: "Để quan sát các miệng hố trên Mặt Trăng hoặc các vì sao ở rất xa trên bầu trời đêm, các nhà khoa học sử dụng dụng cụ nào?",
+          options: ["Kính hiển vi", "Kính râm", "Kính thiên văn", "Kính lúp"],
+          correct: 2,
+          explain:
+            "Kính thiên văn giúp phóng đại các thiên thể ở rất xa như Mặt Trăng, hành tinh và các vì sao trên bầu trời đêm!",
+        },
+        {
+          q: 'Một chú robot đồ chơi đang đứng quay mặt về hướng Bắc. Nếu em ra lệnh cho robot "Quay sang phải 90°", chú robot sẽ quay mặt về hướng nào?',
+          options: ["Hướng Nam", "Hướng Tây", "Hướng Đông", "Hướng Bắc"],
+          correct: 2,
+          explain:
+            "Khi quay mặt về hướng Bắc, phía bên phải 90° chính là hướng Đông!",
+        },
+        {
+          q: "Khi đang chơi trò chơi trực tuyến, một tài khoản lạ nhắn tin hỏi tên thật, địa chỉ nhà và tên trường học của em. Em nên làm gì?",
+          options: [
+            "Trả lời thật chi tiết để kết bạn",
+            "Chỉ cho biết địa chỉ nhà",
+            "Gửi ảnh chụp thẻ học sinh cho họ",
+            "Từ chối và báo cho người lớn",
+          ],
+          correct: 3,
+          explain:
+            "Tuyệt đối không chia sẻ thông tin cá nhân cho người lạ trên mạng — hãy từ chối và báo ngay cho bố mẹ hoặc thầy cô!",
+        },
+        {
+          q: "Ứng dụng nào dưới đây sử dụng Trí tuệ nhân tạo (AI) để giúp em chỉ cần giơ camera lên biển báo tiếng Anh là lập tức hiểu nghĩa tiếng Việt?",
+          options: [
+            "Ứng dụng máy tính bỏ túi",
+            "Ứng dụng dịch ngôn ngữ",
+            "Ứng dụng đồng hồ báo thức",
+            "Ứng dụng ghi chú",
+          ],
+          correct: 1,
+          explain:
+            "Các ứng dụng như Google Dịch dùng AI thị giác máy tính để đọc chữ qua camera và dịch sang tiếng Việt ngay lập tức!",
+        },
+        {
+          q: "Vì sao khi em tung một quả bóng lên cao, cuối cùng quả bóng vẫn luôn rơi ngược trở xuống mặt đất?",
+          options: [
+            "Vì quả bóng bị hết hơi",
+            "Vì gió thổi từ trên xuống",
+            "Do lực hút của Trái Đất",
+            "Vì quả bóng sợ độ cao",
+          ],
+          correct: 2,
+          explain:
+            "Trọng lực (lực hút của Trái Đất) luôn kéo mọi vật về phía tâm Trái Đất nên quả bóng rơi ngược xuống đất!",
+        },
+        {
+          q: "Trong thí nghiệm pha màu nước STEM, khi em trộn đều màu đỏ và màu vàng với nhau, em sẽ thu được màu gì?",
+          options: ["Màu xanh lá cây", "Màu tím", "Màu cam", "Màu đen"],
+          correct: 2,
+          explain:
+            "Đỏ và vàng là hai màu cơ bản — khi pha trộn đều với nhau sẽ tạo ra màu cam tươi rực rỡ!",
+        },
+        {
+          q: "Đố vui tư duy lập trình: Một chú robot đang đi trên sân. Ngay trước mặt robot có một vũng nước sâu. Để robot đi qua mà không bị hỏng mạch điện, câu lệnh nào hợp lý nhất?",
+          options: [
+            "Đi thẳng xuyên qua vũng nước",
+            "Đi vòng sang bên cạnh vũng nước",
+            "Nằm xuống vũng nước",
+            "Tắt nguồn ngay lập tức",
+          ],
+          correct: 1,
+          explain:
+            "Nước có thể làm chập và hỏng mạch điện tử của robot, nên lập trình đi vòng qua chướng ngại vật là an toàn nhất!",
+        },
+        {
+          q: 'Chiếc xe ô tô tự lái có thể tự dừng lại khi gặp đèn đỏ hoặc thấy người đi bộ sang đường nhờ bộ phận nào đóng vai trò như "đôi mắt"?',
+          options: [
+            "Bánh xe và lốp xe",
+            "Còi xe và đèn pha",
+            "Camera và cảm biến",
+            "Ghế ngồi và vô lăng",
+          ],
+          correct: 2,
+          explain:
+            'Camera, radar và cảm biến giúp xe tự lái "nhìn" thấy đèn giao thông, vạch kẻ đường và người đi bộ xung quanh!',
+        },
+        {
+          q: "Để nhìn thấy những sinh vật siêu nhỏ như vi khuẩn trong một giọt nước ao mà mắt thường không thể thấy được, em cần dùng dụng cụ nào?",
+          options: ["Kính thiên văn", "Ống nhòm", "Kính hiển vi", "Gương soi"],
+          correct: 2,
+          explain:
+            "Kính hiển vi có độ phóng đại cực lớn giúp quan sát các sinh vật siêu nhỏ như vi khuẩn hay tế bào trong giọt nước!",
+        },
+        {
+          q: "Quan sát dãy lệnh mũi tên điều khiển robot lặp theo quy luật: Lên, Phải, Xuống, Trái, Lên, Phải, Xuống, ... Mũi tên tiếp theo trong dãy là gì?",
+          options: ["Lên", "Phải", "Xuống", "Trái"],
+          correct: 3,
+          explain:
+            'Quy luật lặp lại 4 bước: Lên → Phải → Xuống → Trái. Sau "Lên, Phải, Xuống" chắc chắn là "Trái"!',
+        },
+        {
+          q: "Đố vui toán học STEM: Con gà có 2 chân, con mèo có 4 chân. Trong một trò chơi lập trình có 2 con gà và 2 con mèo đang chạy trên sân khấu. Hỏi tổng cộng có bao nhiêu cái chân?",
+          options: ["6 cái chân", "8 cái chân", "10 cái chân", "12 cái chân"],
+          correct: 3,
+          explain:
+            "2 con gà có 2 × 2 = 4 chân, 2 con mèo có 2 × 4 = 8 chân. Tổng cộng: 4 + 8 = 12 cái chân!",
+        },
+        {
+          q: "Trong các thứ sau đây, thứ nào là phần mềm máy tính (em chỉ nhìn thấy và tương tác trên màn hình chứ không thể cầm nắm bằng tay được)?",
+          options: [
+            "Con chuột máy tính",
+            "Bàn phím",
+            "Trò chơi Minecraft",
+            "Tai nghe chụp tai",
+          ],
+          correct: 2,
+          explain:
+            "Chuột, bàn phím và tai nghe là phần cứng cầm nắm được; còn Minecraft là phần mềm chạy trên máy tính!",
+        },
+      ];
+
+      const SANTA_PHRASES = [
+        "Quà Giáng sinh cho em nè! Giỏi quá! 🎁",
+        "Xuất sắc! Siêu sao MindX nhận quà nào! 🚀🎁",
+        "Tuyệt vời ông mặt trời! Tặng em hộp quà to! ⭐🎁",
+        "Quá đỉnh luôn! Chúc em Giáng sinh thật vui! 🎄🎁",
+        "Đúng chuẩn thiên tài công nghệ nhí rồi! 💡🎁",
+      ];
+
+      const LETTERS = ["A", "B", "C", "D"];
+      let current = 0;
+      let answers = Array(QUESTIONS.length).fill(null);
+      let soundEnabled = true;
+      let timerEnabled = true;
+      let timeLeft = 20;
+      let timerId = null;
+
+      // Build twinkling lights
+      const lightsBar = document.getElementById("lights-bar");
+      const bulbColors = ["gold", "red", "green", "blue"];
+      for (let i = 0; i < 24; i++) {
+        const b = document.createElement("div");
+        b.className = "bulb " + bulbColors[i % bulbColors.length];
+        lightsBar.appendChild(b);
+      }
+
+      // =========================================================================
+      // WEB AUDIO ENGINE: CHRISTMAS BGM + WARM DEEP SANTA "HO HO HO!" + SFX
+      // =========================================================================
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+      let bgmGain = null;
+      let bgmPlaying = false;
+      let bgmTimer = null;
+      let bgmStep = 0;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+          const compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.value = -10;
+          compressor.ratio.value = 4;
+          compressor.connect(audioCtx.destination);
+          bgmGain = audioCtx.createGain();
+          bgmGain.gain.value = 0.78;
+          bgmGain.connect(compressor);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      // Musical notes (Hz)
+      const N = {
+        C4: 261.63,
+        D4: 293.66,
+        E4: 329.63,
+        F4: 349.23,
+        G4: 392.0,
+        A4: 440.0,
+        B4: 493.88,
+        C5: 523.25,
+        D5: 587.33,
+        E5: 659.25,
+        F5: 698.46,
+        G5: 783.99,
+        A5: 880.0,
+        C3: 130.81,
+        F3: 174.61,
+        G3: 196.0,
+        A3: 220.0,
+        D3: 146.83,
+      };
+
+      // Cheerful Holiday Medley: Jingle Bells + We Wish You a Merry Christmas
+      // [melodyNote, bassNote, beats]
+      const CHRISTMAS_SCORE = [
+        // Jingle Bells Chorus
+        [N.E5, N.C3, 1],
+        [N.E5, 0, 1],
+        [N.E5, N.G3, 2],
+        [N.E5, N.C3, 1],
+        [N.E5, 0, 1],
+        [N.E5, N.G3, 2],
+        [N.E5, N.C3, 1],
+        [N.G5, 0, 1],
+        [N.C5, N.G3, 1.5],
+        [N.D5, 0, 0.5],
+        [N.E5, N.C3, 4],
+        [N.F5, N.F3, 1],
+        [N.F5, 0, 1],
+        [N.F5, N.F3, 1.5],
+        [N.F5, 0, 0.5],
+        [N.F5, N.C3, 1],
+        [N.E5, 0, 1],
+        [N.E5, N.C3, 1],
+        [N.E5, 0, 0.5],
+        [N.E5, 0, 0.5],
+        [N.E5, N.D3, 1],
+        [N.D5, 0, 1],
+        [N.D5, N.G3, 1],
+        [N.E5, 0, 1],
+        [N.D5, N.G3, 2],
+        [N.G5, N.G3, 2],
+        // Second half of Jingle Bells
+        [N.E5, N.C3, 1],
+        [N.E5, 0, 1],
+        [N.E5, N.G3, 2],
+        [N.E5, N.C3, 1],
+        [N.E5, 0, 1],
+        [N.E5, N.G3, 2],
+        [N.E5, N.C3, 1],
+        [N.G5, 0, 1],
+        [N.C5, N.G3, 1.5],
+        [N.D5, 0, 0.5],
+        [N.E5, N.C3, 4],
+        [N.F5, N.F3, 1],
+        [N.F5, 0, 1],
+        [N.F5, N.F3, 1.5],
+        [N.F5, 0, 0.5],
+        [N.F5, N.C3, 1],
+        [N.E5, 0, 1],
+        [N.E5, N.C3, 1],
+        [N.E5, 0, 0.5],
+        [N.E5, 0, 0.5],
+        [N.G5, N.G3, 1],
+        [N.G5, 0, 1],
+        [N.F5, N.G3, 1],
+        [N.D5, 0, 1],
+        [N.C5, N.C3, 4],
+        // We Wish You a Merry Christmas
+        [N.G4, N.C3, 1],
+        [N.C5, N.C3, 1],
+        [N.C5, 0, 0.5],
+        [N.D5, 0, 0.5],
+        [N.C5, 0, 0.5],
+        [N.B4, 0, 0.5],
+        [N.A4, N.F3, 1],
+        [N.A4, N.F3, 1],
+        [N.A4, 0, 1],
+        [N.D5, N.D3, 1],
+        [N.D5, 0, 0.5],
+        [N.E5, 0, 0.5],
+        [N.D5, 0, 0.5],
+        [N.C5, 0, 0.5],
+        [N.B4, N.G3, 1],
+        [N.G4, N.G3, 1],
+        [N.G4, 0, 1],
+        [N.E5, N.C3, 1],
+        [N.E5, 0, 0.5],
+        [N.F5, 0, 0.5],
+        [N.E5, 0, 0.5],
+        [N.D5, 0, 0.5],
+        [N.C5, N.A3, 1],
+        [N.A4, N.F3, 1],
+        [N.G4, N.G3, 0.5],
+        [N.G4, 0, 0.5],
+        [N.A4, N.F3, 1],
+        [N.D5, N.G3, 1],
+        [N.B4, N.G3, 1],
+        [N.C5, N.C3, 3],
+        [0, 0, 1],
+      ];
+
+      function playBgmNote(freq, dur, isBass = false) {
+        if (!audioCtx || !bgmPlaying || !freq) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isBass ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+
+        // Gentle music-box / celesta sparkle overtone for melody
+        if (!isBass) {
+          const bell = audioCtx.createOscillator();
+          const bellGain = audioCtx.createGain();
+          bell.type = "sine";
+          bell.frequency.setValueAtTime(freq * 2, now);
+          bellGain.gain.setValueAtTime(0.22, now);
+          bellGain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.8);
+          bell.connect(bellGain).connect(bgmGain);
+          bell.start(now);
+          bell.stop(now + dur + 0.04);
+        }
+
+        const peak = isBass ? 0.44 : 0.62;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.96);
+        osc.connect(gain).connect(bgmGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.05);
+      }
+
+      function playSleighTick() {
+        if (!audioCtx || !bgmPlaying) return;
+        const now = audioCtx.currentTime;
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.055);
+        const buffer = audioCtx.createBuffer(
+          1,
+          bufferSize,
+          audioCtx.sampleRate,
+        );
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++)
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = "bandpass";
+        hp.frequency.value = 6200;
+        hp.Q.value = 3.5;
+        const g = audioCtx.createGain();
+        g.gain.value = 0.26;
+        noise.connect(hp).connect(g).connect(bgmGain);
+        noise.start(now);
+      }
+
+      function scheduleNextBgmStep() {
+        if (!bgmPlaying) return;
+        const [mel, bass, beats] = CHRISTMAS_SCORE[bgmStep];
+        const beatMs = 285;
+        const durSec = (beats * beatMs) / 1000;
+        if (mel) playBgmNote(mel, durSec, false);
+        if (bass) {
+          playBgmNote(bass, Math.max(durSec, 0.55), true);
+          playSleighTick();
+        }
+        bgmStep = (bgmStep + 1) % CHRISTMAS_SCORE.length;
+        bgmTimer = setTimeout(scheduleNextBgmStep, beats * beatMs);
+      }
+
+      function startChristmasMusic() {
+        ensureAudio();
+        if (bgmPlaying) return;
+        bgmPlaying = true;
+        updateMusicBtn();
+        scheduleNextBgmStep();
+      }
+
+      function stopChristmasMusic() {
+        bgmPlaying = false;
+        if (bgmTimer) {
+          clearTimeout(bgmTimer);
+          bgmTimer = null;
+        }
+        updateMusicBtn();
+      }
+
+      function duckBgm(durationMs = 2000) {
+        if (!audioCtx || !bgmGain || !bgmPlaying) return;
+        const now = audioCtx.currentTime;
+        bgmGain.gain.cancelScheduledValues(now);
+        bgmGain.gain.setTargetAtTime(0.2, now, 0.06);
+        bgmGain.gain.setTargetAtTime(0.78, now + durationMs / 1000, 0.25);
+      }
+
+      // Warm Deep Baritone Santa "Ho! Ho! Ho!" Laugh (Formant Voice Synthesis + Sleigh Bells)
+      function playSantaWarmLaugh() {
+        if (!soundEnabled) return;
+        ensureAudio();
+        duckBgm(2100);
+        const now = audioCtx.currentTime;
+
+        // 3 warm deep syllables: "Ho! ... Ho! ... Ho~!"
+        const syllables = [
+          {
+            offset: 0.04,
+            pitchStart: 138,
+            pitchEnd: 112,
+            dur: 0.27,
+            vol: 0.42,
+          },
+          {
+            offset: 0.38,
+            pitchStart: 128,
+            pitchEnd: 104,
+            dur: 0.28,
+            vol: 0.45,
+          },
+          { offset: 0.74, pitchStart: 118, pitchEnd: 92, dur: 0.42, vol: 0.48 },
+        ];
+
+        syllables.forEach((s) => {
+          const t0 = now + s.offset;
+
+          // 1. Soft breathy "H" aspiration attack
+          const nLen = Math.floor(audioCtx.sampleRate * 0.075);
+          const nBuf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+          const nData = nBuf.getChannelData(0);
+          for (let i = 0; i < nLen; i++)
+            nData[i] = (Math.random() * 2 - 1) * Math.sin((i / nLen) * Math.PI);
+          const breath = audioCtx.createBufferSource();
+          breath.buffer = nBuf;
+          const bFilt = audioCtx.createBiquadFilter();
+          bFilt.type = "bandpass";
+          bFilt.frequency.value = 950;
+          bFilt.Q.value = 1.6;
+          const bGain = audioCtx.createGain();
+          bGain.gain.setValueAtTime(0.18, t0);
+          bGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
+          breath.connect(bFilt).connect(bGain).connect(audioCtx.destination);
+          breath.start(t0);
+
+          // 2. Deep warm glottal vocal cord source (sawtooth + sub-octave warmth)
+          const glottal = audioCtx.createOscillator();
+          const sub = audioCtx.createOscillator();
+          glottal.type = "sawtooth";
+          sub.type = "triangle";
+          glottal.frequency.setValueAtTime(s.pitchStart, t0 + 0.02);
+          glottal.frequency.exponentialRampToValueAtTime(
+            s.pitchEnd,
+            t0 + s.dur,
+          );
+          sub.frequency.setValueAtTime(s.pitchStart * 0.5, t0 + 0.02);
+          sub.frequency.exponentialRampToValueAtTime(
+            s.pitchEnd * 0.5,
+            t0 + s.dur,
+          );
+
+          // Gentle jovial belly-laugh vibrato
+          const vib = audioCtx.createOscillator();
+          const vibGain = audioCtx.createGain();
+          vib.frequency.value = 6.5;
+          vibGain.gain.value = 4.5;
+          vib.connect(vibGain).connect(glottal.frequency);
+
+          // Vowel /o/ dual formant filters (F1 = 440Hz, F2 = 820Hz) for deep warm "Hô / Khụ" resonance
+          const f1 = audioCtx.createBiquadFilter();
+          f1.type = "bandpass";
+          f1.frequency.value = 430;
+          f1.Q.value = 4.2;
+
+          const f2 = audioCtx.createBiquadFilter();
+          f2.type = "bandpass";
+          f2.frequency.value = 820;
+          f2.Q.value = 5.0;
+
+          const warmth = audioCtx.createBiquadFilter();
+          warmth.type = "lowpass";
+          warmth.frequency.value = 1150;
+
+          const env = audioCtx.createGain();
+          env.gain.setValueAtTime(0.001, t0 + 0.02);
+          env.gain.linearRampToValueAtTime(s.vol, t0 + 0.07);
+          env.gain.setValueAtTime(s.vol * 0.85, t0 + s.dur * 0.65);
+          env.gain.exponentialRampToValueAtTime(0.001, t0 + s.dur + 0.06);
+
+          const subGain = audioCtx.createGain();
+          subGain.gain.value = 0.35;
+
+          glottal.connect(f1);
+          glottal.connect(f2);
+          f1.connect(warmth);
+          f2.connect(warmth);
+          sub.connect(subGain).connect(warmth);
+          warmth.connect(env).connect(audioCtx.destination);
+
+          glottal.start(t0 + 0.02);
+          sub.start(t0 + 0.02);
+          vib.start(t0 + 0.02);
+          glottal.stop(t0 + s.dur + 0.08);
+          sub.stop(t0 + s.dur + 0.08);
+          vib.stop(t0 + s.dur + 0.08);
+        });
+
+        // 3. Sparkly Victory Chime + Sleigh Bells right after Santa laughs
+        [N.C5, N.E5, N.G5, N.C5 * 2].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          const start = now + 0.12 + idx * 0.085;
+          g.gain.setValueAtTime(0.14, start);
+          g.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+          osc.connect(g).connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.3);
+        });
+      }
+
+      function playWrong() {
+        if (!soundEnabled) return;
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        [300, 220].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.1, now + idx * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.22);
+          osc.connect(g).connect(audioCtx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.24);
+        });
+      }
+
+      // =========================================================================
+      // SANTA GIFT-TOSSING ANIMATION TRIGGER
+      // =========================================================================
+      const santaStage = document.getElementById("santa-stage");
+      const santaMsgEl = document.getElementById("santa-msg");
+      let santaHideTimer = null;
+
+      function spawnFlyingGifts() {
+        const gifts = ["🎁", "🎀", "🧸", "⭐", "🎄", "🍬", "🎁"];
+        const startX = window.innerWidth - 175;
+        const startY = window.innerHeight - 210;
+
+        gifts.forEach((emoji, i) => {
+          setTimeout(() => {
+            const el = document.createElement("div");
+            el.className = "flying-gift";
+            el.textContent = emoji;
+            el.style.left = startX + "px";
+            el.style.top = startY + "px";
+            const spreadX = -(
+              180 +
+              Math.random() * Math.min(620, window.innerWidth * 0.58)
+            );
+            const peakY = -(190 + Math.random() * 210);
+            const endY = -(20 + Math.random() * 140);
+            el.style.setProperty("--mx", spreadX * 0.52 + "px");
+            el.style.setProperty("--my", peakY + "px");
+            el.style.setProperty("--ex", spreadX + "px");
+            el.style.setProperty("--ey", endY + "px");
+            el.style.setProperty("--rot1", -140 - Math.random() * 160 + "deg");
+            el.style.setProperty("--rot2", -320 - Math.random() * 220 + "deg");
+            el.style.setProperty("--dur", 1.2 + Math.random() * 0.45 + "s");
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1800);
+          }, i * 140);
+        });
+      }
+
+      function triggerSantaCelebration(customText = null) {
+        santaMsgEl.textContent =
+          customText ||
+          SANTA_PHRASES[Math.floor(Math.random() * SANTA_PHRASES.length)];
+        santaStage.classList.add("show");
+        playSantaWarmLaugh();
+        spawnFlyingGifts();
+        launchConfetti(105);
+
+        if (santaHideTimer) clearTimeout(santaHideTimer);
+        santaHideTimer = setTimeout(() => {
+          santaStage.classList.remove("show");
+        }, 3100);
+      }
+
+      // =========================================================================
+      // SNOWFALL & CONFETTI CANVASES
+      // =========================================================================
+      const snowCanvas = document.getElementById("snow-canvas");
+      const sCtx = snowCanvas.getContext("2d");
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const cCtx = confettiCanvas.getContext("2d");
+      let flakes = [];
+      let particles = [];
+
+      function resizeCanvases() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      function initSnow() {
+        flakes = Array.from({ length: 95 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: Math.random() * 3.8 + 1.2,
+          speed: Math.random() * 1.3 + 0.45,
+          drift: Math.random() * 0.8 - 0.4,
+          alpha: Math.random() * 0.65 + 0.3,
+        }));
+      }
+      function animateSnow() {
+        sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        flakes.forEach((f) => {
+          sCtx.beginPath();
+          sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+          sCtx.fill();
+          f.y += f.speed;
+          f.x += f.drift + Math.sin(f.y * 0.012) * 0.4;
+          if (f.y > snowCanvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = snowCanvas.width + 6;
+        });
+        requestAnimationFrame(animateSnow);
+      }
+
+      function launchConfetti(count = 90) {
+        const colors = [
+          "#ffd83b",
+          "#27c268",
+          "#ff4d4d",
+          "#ffffff",
+          "#5ce1ff",
+          "#ff9f1c",
+        ];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: window.innerWidth * (0.2 + Math.random() * 0.65),
+            y: window.innerHeight * 0.45,
+            vx: (Math.random() - 0.5) * 15,
+            vy: (Math.random() - 0.85) * 15 - 2,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 14,
+            life: 1,
+          });
+        }
+      }
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        particles = particles.filter((p) => p.life > 0.02);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vrot;
+          p.life -= 0.013;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.globalAlpha = p.life;
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          cCtx.restore();
+        });
+        requestAnimationFrame(animateConfetti);
+      }
+
+      resizeCanvases();
+      initSnow();
+      animateSnow();
+      animateConfetti();
+      window.addEventListener("resize", resizeCanvases);
+
+      // =========================================================================
+      // QUIZ LOGIC
+      // =========================================================================
+      const coverScreen = document.getElementById("cover-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultScreen = document.getElementById("result-screen");
+      const progressBar = document.getElementById("progress-bar");
+      const qNumberEl = document.getElementById("q-number");
+      const questionTextEl = document.getElementById("question-text");
+      const optionsGrid = document.getElementById("options-grid");
+      const feedbackPanel = document.getElementById("feedback-panel");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackExplain = document.getElementById("feedback-explain");
+      const scorePill = document.getElementById("score-pill");
+      const timerPill = document.getElementById("timer-pill");
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const skipNextBtn = document.getElementById("skip-next-btn");
+      const revealBtn = document.getElementById("reveal-btn");
+      const musicBtn = document.getElementById("toggle-music-btn");
+
+      function updateMusicBtn() {
+        musicBtn.textContent = bgmPlaying
+          ? "🎵 Nhạc Noel: BẬT"
+          : "🔇 Nhạc Noel: TẮT";
+        musicBtn.classList.toggle("music-on", bgmPlaying);
+      }
+
+      function updateScore() {
+        const score = answers.filter((a) => a && a.isCorrect).length;
+        scorePill.textContent = `⭐ Điểm: ${score} / ${QUESTIONS.length}`;
+        return score;
+      }
+
+      function stopTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        timerPill.classList.remove("urgent");
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (!timerEnabled || answers[current] !== null) {
+          timerPill.classList.toggle("hidden", !timerEnabled);
+          if (answers[current] !== null)
+            timerPill.textContent = "✅ Đã trả lời";
+          return;
+        }
+        timerPill.classList.remove("hidden");
+        timeLeft = 20;
+        timerPill.textContent = `⏳ ${timeLeft}s`;
+        timerId = setInterval(() => {
+          timeLeft--;
+          timerPill.textContent = `⏳ ${timeLeft}s`;
+          if (timeLeft <= 5) timerPill.classList.add("urgent");
+          if (timeLeft <= 0) {
+            stopTimer();
+            revealAnswer(true);
+          }
+        }, 1000);
+      }
+
+      function renderProgress() {
+        progressBar.innerHTML = "";
+        QUESTIONS.forEach((_, i) => {
+          const dot = document.createElement("button");
+          dot.className = "dot";
+          dot.textContent = i + 1;
+          if (i === current) dot.classList.add("active");
+          else if (answers[i]?.isCorrect) dot.classList.add("done-ok");
+          else if (answers[i] !== null) dot.classList.add("done-no");
+          dot.onclick = () => {
+            current = i;
+            santaStage.classList.remove("show");
+            renderQuestion();
+          };
+          progressBar.appendChild(dot);
+        });
+      }
+
+      function renderQuestion() {
+        const item = QUESTIONS[current];
+        quizScreen.style.animation = "none";
+        void quizScreen.offsetWidth;
+        quizScreen.style.animation = "";
+
+        qNumberEl.textContent = `CÂU HỎI ${current + 1} / ${QUESTIONS.length}`;
+        questionTextEl.textContent = item.q;
+        optionsGrid.innerHTML = "";
+
+        const state = answers[current];
+
+        item.options.forEach((opt, idx) => {
+          const card = document.createElement("button");
+          card.className = "option-card";
+          card.dataset.idx = idx;
+          card.innerHTML = `
+          <div class="opt-letter">${LETTERS[idx]}</div>
+          <div class="opt-text">${opt}</div>
+        `;
+          if (state !== null) {
+            card.classList.add("locked");
+            if (idx === item.correct) card.classList.add("correct");
+            else if (idx === state.chosen) card.classList.add("wrong");
+            else card.classList.add("dimmed");
+          } else {
+            card.onclick = () => selectOption(idx);
+          }
+          optionsGrid.appendChild(card);
+        });
+
+        if (state !== null) showFeedback(state);
+        else feedbackPanel.classList.add("hidden");
+
+        prevBtn.disabled = current === 0;
+        const isLast = current === QUESTIONS.length - 1;
+        nextBtn.textContent = isLast ? "🏆 Xem kết quả" : "Câu tiếp theo ➜";
+        skipNextBtn.textContent = isLast ? "🏆 Xem kết quả" : "Câu tiếp theo ➜";
+        revealBtn.disabled = state !== null;
+
+        renderProgress();
+        startTimer();
+      }
+
+      function selectOption(idx) {
+        if (answers[current] !== null) return;
+        stopTimer();
+        const item = QUESTIONS[current];
+        const isCorrect = idx === item.correct;
+        answers[current] = { chosen: idx, isCorrect, timedOut: false };
+        updateScore();
+        if (isCorrect) {
+          triggerSantaCelebration();
+        } else {
+          playWrong();
+        }
+        renderQuestion();
+      }
+
+      function revealAnswer(timedOut = false) {
+        if (answers[current] !== null) return;
+        stopTimer();
+        answers[current] = { chosen: -1, isCorrect: false, timedOut };
+        playWrong();
+        renderQuestion();
+      }
+
+      function showFeedback(state) {
+        const item = QUESTIONS[current];
+        const rightLabel = `${LETTERS[item.correct]}. ${item.options[item.correct]}`;
+        feedbackPanel.classList.remove("hidden");
+        if (state.isCorrect) {
+          feedbackStatus.className = "feedback-status ok";
+          feedbackStatus.textContent = `🎉 Chính xác! Đáp án là ${rightLabel}`;
+        } else if (state.timedOut) {
+          feedbackStatus.className = "feedback-status no";
+          feedbackStatus.textContent = `⏰ Hết giờ! Đáp án đúng là ${rightLabel}`;
+        } else if (state.chosen === -1) {
+          feedbackStatus.className = "feedback-status ok";
+          feedbackStatus.textContent = `💡 Đáp án đúng: ${rightLabel}`;
+        } else {
+          feedbackStatus.className = "feedback-status no";
+          feedbackStatus.textContent = `❄️ Chưa chính xác! Đáp án đúng là ${rightLabel}`;
+        }
+        feedbackExplain.textContent = item.explain;
+      }
+
+      function goNext() {
+        santaStage.classList.remove("show");
+        if (current < QUESTIONS.length - 1) {
+          current++;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        stopTimer();
+        quizScreen.classList.add("hidden");
+        progressBar.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+        const score = updateScore();
+        document.getElementById("result-score").textContent =
+          `${score} / ${QUESTIONS.length}`;
+        const stars =
+          score >= 18
+            ? "⭐⭐⭐⭐⭐"
+            : score >= 14
+              ? "⭐⭐⭐⭐"
+              : score >= 10
+                ? "⭐⭐⭐"
+                : "⭐⭐";
+        document.getElementById("result-stars").textContent = stars;
+        const msg =
+          score >= 18
+            ? "Xuất sắc tuyệt vời! Em đúng là siêu sao Công nghệ & STEM của MindX mùa Giáng sinh! 🎅🚀"
+            : score >= 14
+              ? "Giỏi lắm! Em đã vượt qua rất nhiều thử thách STEM thú vị! 🎄✨"
+              : score >= 10
+                ? "Khá tốt! Cùng ôn lại vài câu nữa để đạt điểm tuyệt đối nhé! ⛄💡"
+                : "Cố gắng lên nhé! Mỗi lần chơi lại em sẽ khám phá thêm thật nhiều kiến thức hay! 🎁❄️";
+        document.getElementById("result-message").textContent = msg;
+        triggerSantaCelebration(
+          "Ho! Ho! Ho! Chúc mừng em hoàn thành xuất sắc! 🎄🎁",
+        );
+      }
+
+      // Event bindings
+      document.getElementById("start-btn").onclick = () => {
+        startChristmasMusic();
+        coverScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        progressBar.classList.remove("hidden");
+        renderQuestion();
+      };
+      musicBtn.onclick = () => {
+        if (bgmPlaying) stopChristmasMusic();
+        else startChristmasMusic();
+      };
+      prevBtn.onclick = () => {
+        if (current > 0) {
+          santaStage.classList.remove("show");
+          current--;
+          renderQuestion();
+        }
+      };
+      nextBtn.onclick = goNext;
+      skipNextBtn.onclick = goNext;
+      revealBtn.onclick = () => revealAnswer(false);
+
+      document.getElementById("replay-btn").onclick = () => {
+        answers = Array(QUESTIONS.length).fill(null);
+        current = 0;
+        updateScore();
+        resultScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        progressBar.classList.remove("hidden");
+        renderQuestion();
+      };
+      document.getElementById("review-btn").onclick = () => {
+        current = 0;
+        resultScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        progressBar.classList.remove("hidden");
+        renderQuestion();
+      };
+
+      document.getElementById("toggle-sound-btn").onclick = (e) => {
+        soundEnabled = !soundEnabled;
+        e.target.textContent = soundEnabled
+          ? "🔊 Hiệu ứng: BẬT"
+          : "🔇 Hiệu ứng: TẮT";
+      };
+      document.getElementById("toggle-timer-btn").onclick = (e) => {
+        timerEnabled = !timerEnabled;
+        e.target.textContent = timerEnabled
+          ? "⏱️ Đếm giờ: BẬT"
+          : "⏱️ Đếm giờ: TẮT";
+        if (!quizScreen.classList.contains("hidden")) startTimer();
+      };
+      document.getElementById("fullscreen-btn").onclick = () => {
+        if (!document.fullscreenElement)
+          document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      };
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() === "f") {
+          if (!document.fullscreenElement)
+            document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+          return;
+        }
+        if (quizScreen.classList.contains("hidden")) return;
+        const k = e.key.toLowerCase();
+        if (k === "a" || k === "1") selectOption(0);
+        else if (k === "b" || k === "2") selectOption(1);
+        else if (k === "c" || k === "3") selectOption(2);
+        else if (k === "d" || k === "4") selectOption(3);
+        else if (e.key === "ArrowRight" || e.key === "Enter") goNext();
+        else if (e.key === "ArrowLeft" && current > 0) {
+          santaStage.classList.remove("show");
+          current--;
+          renderQuestion();
+        } else if (e.key === " ") {
+          e.preventDefault();
+          revealAnswer(false);
+        }
+      });
+    </script>
+  </body>
+</html>
